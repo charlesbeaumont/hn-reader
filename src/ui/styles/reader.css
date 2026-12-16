@@ -76,6 +76,12 @@
   border-radius: var(--hn-radius);
 }
 
+.hnr-back-btn:hover {
+  border-color: var(--hn-accent) !important;
+  color: var(--hn-accent) !important;
+  background-color: var(--hn-accent-soft) !important;
+}
+
 /* Article link semantics — independent from comments visited state */
 .hnr-story-link {
   color: var(--hn-text);

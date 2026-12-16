@@ -267,49 +267,7 @@ export function Header({
           )}
         </div>
 
-        {nav.username ? (
-          <span class="inline-flex items-center gap-1">
-            <a
-              href={`https://news.ycombinator.com/user?id=${encodeURIComponent(nav.username)}`}
-              onClick={(e) =>
-                handleNavClick(
-                  e,
-                  `https://news.ycombinator.com/user?id=${encodeURIComponent(nav.username!)}`
-                )
-              }
-              class="no-underline hover:underline"
-              style={{ color: 'var(--hn-header-fg)' }}
-            >
-              {nav.username}
-            </a>
-            {nav.karma !== null && (
-              <span style={{ color: 'var(--hn-header-muted)' }}>({nav.karma})</span>
-            )}
-            {nav.logoutUrl && (
-              <>
-                <span class="select-none" style={{ color: 'var(--hn-header-muted)' }}>|</span>
-                <a
-                  href={nav.logoutUrl}
-                  rel="nofollow"
-                  class="no-underline hover:underline"
-                  style={{ color: 'var(--hn-header-muted)' }}
-                >
-                  logout
-                </a>
-              </>
-            )}
-          </span>
-        ) : (
-          nav.loginUrl && (
-            <a
-              href={nav.loginUrl}
-              class="no-underline hover:underline"
-              style={{ color: 'var(--hn-header-fg)' }}
-            >
-              login
-            </a>
-          )
-        )}
+
       </div>
     </header>
   );

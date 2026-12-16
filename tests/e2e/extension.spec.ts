@@ -106,11 +106,17 @@ test.describe('HN Reader MV3 extension', () => {
     await page.goto('https://news.ycombinator.com/item?id=50872798', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('item-view')).toBeVisible();
 
-    // Distraction-free reading: no upvote, no Add comment, no reply buttons
+    // Distraction-free reading: no upvote, Add comment, reply, hide, past, or favorite links
     await expect(page.locator('[data-testid^="upvote-"]')).toHaveCount(0);
     await expect(page.getByTestId('top-comment-form')).toHaveCount(0);
     await expect(page.getByTestId('open-comment-composer')).toHaveCount(0);
     await expect(page.locator('[data-testid^="reply-btn-"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="hide-"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="fave-"]')).toHaveCount(0);
+    await expect(page.locator('main a', { hasText: /^past$/i })).toHaveCount(0);
+
+    // Back button is next to the title and navigates back to the story list
+    await expect(page.getByTestId('item-back-btn')).toBeVisible();
 
     // Collapse first comment via left toggle button
     const firstCommentToggle = page.locator('[data-testid^="toggle-"]').first();
@@ -152,6 +158,11 @@ test.describe('HN Reader MV3 extension', () => {
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`/item\\?id=${firstId}`));
+
+    // Clicking back button returns to frontpage
+    await expect(page.getByTestId('item-back-btn')).toBeVisible();
+    await page.getByTestId('item-back-btn').click();
+    await expect(page.getByTestId('story-list')).toBeVisible();
   });
 
   test('tracks article and comments visited states separately and persists across reload', async () => {

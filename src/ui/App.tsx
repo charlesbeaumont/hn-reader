@@ -26,7 +26,7 @@ export interface AppProps {
   visitedMap: VisitedMap;
   onMarkVisited: (story: StoryItem, kind: 'article' | 'comments') => void;
   onMarkUnread: (storyId: string, scope?: 'article' | 'comments' | 'all') => void;
-  actionClient: ActionClient;
+  actionClient?: ActionClient;
   /** Optional inline CSS custom property overrides (used by Workbench Token Tuner) */
   tokenOverrides?: Record<string, string>;
   /** Optional hook for workbench to route links between fixtures / live proxy */
@@ -48,14 +48,12 @@ export function App({
   visitedMap,
   onMarkVisited,
   onMarkUnread,
-  actionClient,
   tokenOverrides,
   onNavigate,
 }: AppProps) {
   const [resolvedPreset, setResolvedPreset] = useState<ThemePreset>(() => resolveThemePreset(theme));
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
   const [focusTarget, setFocusTarget] = useState<FocusTarget>('article');
-  const [notice, setNotice] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -97,16 +95,6 @@ export function App({
     }
   }, [page, onMarkVisited]);
 
-  const notify = useCallback((msg: string) => {
-    setNotice(msg);
-  }, []);
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 4000);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
-
   const navigate = useCallback(
     (url: string, opts?: { newTab?: boolean; story?: StoryItem }) => {
       if (onNavigate) {
@@ -120,9 +108,25 @@ export function App({
     [onNavigate]
   );
 
+  const handleBack = useCallback(() => {
+    if (onNavigate) {
+      onNavigate(page.nav.homeHref);
+      return;
+    }
+    if (
+      typeof window !== 'undefined' &&
+      window.history.length > 1 &&
+      document.referrer.includes('news.ycombinator.com')
+    ) {
+      window.history.back();
+    } else {
+      window.location.href = page.nav.homeHref;
+    }
+  }, [onNavigate, page.nav.homeHref]);
+
   // Keyboard navigation:
-  //   Story list: ↑/↓ or j/k move rows, ← selects Article, → selects Comments, Enter opens (article in new tab, comments in current tab), o opens article, c opens comments
-  //   Item view:  ↑/↓ or j/k move top-level threads, ←/→/x/Enter toggles collapse on focused comment
+  //   Story list: ↑/↓ or j/k move rows, ← selects Article, → selects Comments, Enter opens (article in new tab, comments in current tab)
+  //   Item view:  ↑/↓ or j/k move top-level threads, ←/→/x/Enter toggles collapse, Backspace goes back to list
   useLayoutEffect(() => {
     const itemCount =
       page.kind === 'stories'
@@ -163,6 +167,12 @@ export function App({
 
       if (e.key === 'Escape') {
         setFocusedIndex(-1);
+        return;
+      }
+
+      if (page.kind === 'item' && e.key === 'Backspace') {
+        e.preventDefault();
+        handleBack();
         return;
       }
 
@@ -236,7 +246,7 @@ export function App({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [page, focusedIndex, focusTarget, navigate, onMarkVisited]);
+  }, [page, focusedIndex, focusTarget, navigate, handleBack, onMarkVisited]);
 
   return (
     <div
@@ -259,29 +269,6 @@ export function App({
           onNavigate={onNavigate}
         />
 
-        {notice && (
-          <div
-            role="status"
-            data-testid="hnr-notice"
-            class="flex items-center justify-between border-b px-3 py-1.5 text-[11.5px]"
-            style={{
-              backgroundColor: 'var(--hn-bg-code)',
-              borderColor: 'var(--hn-border)',
-              color: 'var(--hn-danger)',
-            }}
-          >
-            <span>{notice}</span>
-            <button
-              type="button"
-              onClick={() => setNotice(null)}
-              class="cursor-pointer border-0 bg-transparent text-[11px] underline"
-              style={{ color: 'var(--hn-text-muted)' }}
-            >
-              dismiss
-            </button>
-          </div>
-        )}
-
         {page.kind === 'stories' && (
           <StoryList
             page={page}
@@ -289,8 +276,6 @@ export function App({
             focusedIndex={focusedIndex}
             focusTarget={focusTarget}
             visitedMap={visitedMap}
-            actionClient={actionClient}
-            onNotify={notify}
             onMarkVisited={onMarkVisited}
             onMarkUnread={onMarkUnread}
             onNavigate={onNavigate}
@@ -302,8 +287,7 @@ export function App({
             page={page}
             layout={layout}
             focusedIndex={focusedIndex}
-            actionClient={actionClient}
-            onNotify={notify}
+            onBack={handleBack}
             onMarkVisited={onMarkVisited}
             onNavigate={onNavigate}
           />
@@ -351,7 +335,7 @@ export function App({
             <span>
               <strong style={{ color: 'var(--hn-text)' }}>↑↓</strong> threads ·{' '}
               <strong style={{ color: 'var(--hn-text)' }}>←/→/↵</strong> collapse ·{' '}
-              <strong style={{ color: 'var(--hn-text)' }}>esc</strong> clear
+              <strong style={{ color: 'var(--hn-text)' }}>⌫</strong> back
             </span>
           )}
         </div>

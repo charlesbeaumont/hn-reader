@@ -1,13 +1,10 @@
 import { useState } from 'preact/hooks';
-import type { ActionClient } from '@/lib/actions';
 import type { CommentNode as CommentNodeModel } from '@/lib/types';
 
 interface CommentNodeProps {
   comment: CommentNodeModel;
   depth?: number;
   focusedId?: string | null;
-  actionClient: ActionClient;
-  onNotify: (msg: string) => void;
   onNavigate?: (url: string) => void;
 }
 
@@ -23,13 +20,9 @@ export function CommentNode({
   comment,
   depth = 0,
   focusedId = null,
-  actionClient,
-  onNotify,
   onNavigate,
 }: CommentNodeProps) {
   const [collapsed, setCollapsed] = useState(comment.isCollapsed);
-  const [favorited, setFavorited] = useState(comment.isFavorited);
-  const [busy, setBusy] = useState(false);
 
   const hiddenCount = 1 + countDescendants(comment);
   const depthBand = depth % 6;
@@ -42,19 +35,6 @@ export function CommentNode({
     if (onNavigate && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
       e.preventDefault();
       onNavigate(url);
-    }
-  }
-
-  async function handleFavorite() {
-    if (busy || !comment.faveUrl) return;
-    setBusy(true);
-    const next = !favorited;
-    setFavorited(next);
-    const res = await actionClient.triggerUrl(comment.faveUrl);
-    setBusy(false);
-    if (!res.ok) {
-      setFavorited(!next);
-      onNotify(res.error || 'Could not update favorite.');
     }
   }
 
@@ -137,21 +117,6 @@ export function CommentNode({
               </a>
             )}
 
-            {comment.faveUrl && (
-              <>
-                <span class="select-none">·</span>
-                <button
-                  type="button"
-                  onClick={handleFavorite}
-                  disabled={busy}
-                  class="hnr-muted-link cursor-pointer border-0 bg-transparent p-0"
-                  style={{ fontSize: 'inherit' }}
-                >
-                  {favorited ? 'un-favorite' : 'favorite'}
-                </button>
-              </>
-            )}
-
             {comment.isDead && <span class="italic">[dead]</span>}
             {comment.isFlagged && <span class="italic">[flagged]</span>}
 
@@ -200,8 +165,6 @@ export function CommentNode({
                     comment={child}
                     depth={depth + 1}
                     focusedId={focusedId}
-                    actionClient={actionClient}
-                    onNotify={onNotify}
                     onNavigate={onNavigate}
                   />
                 ))}

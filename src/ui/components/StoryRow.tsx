@@ -1,5 +1,3 @@
-import { useState } from 'preact/hooks';
-import type { ActionClient } from '@/lib/actions';
 import { getNewCommentCount } from '@/lib/history';
 import type { LayoutPreset, StoryItem, VisitedEntry } from '@/lib/types';
 
@@ -11,12 +9,10 @@ interface StoryRowProps {
   focused: boolean;
   focusTarget?: FocusTarget;
   visitedEntry?: VisitedEntry;
-  actionClient: ActionClient;
-  onNotify: (msg: string) => void;
   onMarkVisited?: (story: StoryItem, kind: 'article' | 'comments') => void;
   onMarkUnread?: (storyId: string, scope?: 'article' | 'comments' | 'all') => void;
   onNavigate?: (url: string, opts?: { newTab?: boolean; story?: StoryItem }) => void;
-  showExtraActions?: boolean;
+  hideCommentPill?: boolean;
 }
 
 export function StoryRow({
@@ -25,17 +21,11 @@ export function StoryRow({
   focused,
   focusTarget = 'article',
   visitedEntry,
-  actionClient,
-  onNotify,
   onMarkVisited,
   onMarkUnread,
   onNavigate,
-  showExtraActions = false,
+  hideCommentPill = false,
 }: StoryRowProps) {
-  const [hidden, setHidden] = useState(false);
-  const [favorited, setFavorited] = useState(story.isFavorited);
-  const [busy, setBusy] = useState(false);
-
   const isModern = layout === 'modern';
   const isArticleVisited = Boolean(visitedEntry?.visitedArticle);
   const isCommentsVisited = Boolean(visitedEntry?.visitedComments);
@@ -65,52 +55,6 @@ export function StoryRow({
       e.preventDefault();
       onNavigate(url);
     }
-  }
-
-  async function handleHide() {
-    if (busy || !story.hideUrl) return;
-    setBusy(true);
-    setHidden(true);
-
-    const res = await actionClient.triggerUrl(story.hideUrl);
-    setBusy(false);
-    if (!res.ok) {
-      setHidden(false);
-      onNotify(res.error || 'Could not hide story.');
-    }
-  }
-
-  async function handleFavorite() {
-    if (busy || !story.faveUrl) return;
-    setBusy(true);
-    const next = !favorited;
-    setFavorited(next);
-
-    const targetUrl = (() => {
-      try {
-        const u = new URL(story.faveUrl);
-        if (next) u.searchParams.delete('un');
-        else u.searchParams.set('un', 't');
-        return u.toString();
-      } catch {
-        return story.faveUrl;
-      }
-    })();
-
-    const res = await actionClient.triggerUrl(targetUrl);
-    setBusy(false);
-    if (!res.ok) {
-      setFavorited(!next);
-      onNotify(res.error || 'Could not update favorite.');
-    }
-  }
-
-  if (hidden) {
-    return (
-      <div class="hnr-meta px-3 py-1" data-story-id={story.id}>
-        Story hidden.
-      </div>
-    );
   }
 
   return (
@@ -238,48 +182,7 @@ export function StoryRow({
             </a>
           )}
 
-          {story.hideUrl && (
-            <>
-              <span class="select-none">|</span>
-              <button
-                type="button"
-                onClick={handleHide}
-                disabled={busy}
-                data-testid={`hide-${story.id}`}
-                class="hnr-muted-link cursor-pointer border-0 bg-transparent p-0"
-                style={{ fontSize: 'inherit' }}
-              >
-                hide
-              </button>
-            </>
-          )}
-
-          {showExtraActions && story.pastUrl && (
-            <>
-              <span class="select-none">|</span>
-              <a href={story.pastUrl} class="hnr-muted-link">
-                past
-              </a>
-            </>
-          )}
-
-          {showExtraActions && story.faveUrl && (
-            <>
-              <span class="select-none">|</span>
-              <button
-                type="button"
-                onClick={handleFavorite}
-                disabled={busy}
-                data-testid={`fave-${story.id}`}
-                class="hnr-muted-link cursor-pointer border-0 bg-transparent p-0"
-                style={{ fontSize: 'inherit' }}
-              >
-                {favorited ? 'un-favorite' : 'favorite'}
-              </button>
-            </>
-          )}
-
-          {!isModern && story.commentLabel && (
+          {!isModern && story.commentLabel && !hideCommentPill && (
             <>
               <span class="select-none">|</span>
               <a
@@ -310,11 +213,18 @@ export function StoryRow({
               )}
             </>
           )}
+
+          {hideCommentPill && story.commentLabel && (
+            <>
+              <span class="select-none">·</span>
+              <span>{story.commentLabel}</span>
+            </>
+          )}
         </div>
       </div>
 
       {/* Modern layout: right-aligned comments pill with independent visited & keyboard focus state */}
-      {isModern && story.commentLabel && !showExtraActions && (
+      {isModern && story.commentLabel && !hideCommentPill && (
         <div class="ml-2 flex shrink-0 items-center gap-1.5 self-center">
           {newComments > 0 && (
             <a

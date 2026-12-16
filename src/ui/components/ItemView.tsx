@@ -1,4 +1,3 @@
-import type { ActionClient } from '@/lib/actions';
 import type { ItemPage, LayoutPreset, StoryItem } from '@/lib/types';
 import { CommentNode } from './CommentNode';
 import { StoryRow } from './StoryRow';
@@ -7,8 +6,7 @@ interface ItemViewProps {
   page: ItemPage;
   layout: LayoutPreset;
   focusedIndex: number;
-  actionClient: ActionClient;
-  onNotify: (msg: string) => void;
+  onBack: () => void;
   onMarkVisited?: (story: StoryItem, kind: 'article' | 'comments') => void;
   onNavigate?: (url: string, opts?: { newTab?: boolean; story?: StoryItem }) => void;
 }
@@ -17,8 +15,7 @@ export function ItemView({
   page,
   layout,
   focusedIndex,
-  actionClient,
-  onNotify,
+  onBack,
   onMarkVisited,
   onNavigate,
 }: ItemViewProps) {
@@ -28,66 +25,85 @@ export function ItemView({
     <main class="px-3 pt-3 pb-4" data-testid="item-view">
       {page.story && (
         <section>
-          {page.isCommentItem ? (
-            <div class="hnr-meta pl-1">
-              <div class="flex flex-wrap items-center gap-x-1">
-                {page.story.author && (
-                  <a
-                    href={
-                      page.story.authorUrl ??
-                      `https://news.ycombinator.com/user?id=${encodeURIComponent(page.story.author)}`
-                    }
-                    class="hnr-muted-link font-medium"
-                  >
-                    {page.story.author}
-                  </a>
-                )}
-                {page.story.ageText && <span>{page.story.ageText}</span>}
-                {page.parentUrl && (
-                  <>
-                    <span>|</span>
-                    <a href={page.parentUrl} class="hnr-muted-link">
-                      parent
-                    </a>
-                  </>
-                )}
-                {page.contextUrl && (
-                  <>
-                    <span>|</span>
-                    <a href={page.contextUrl} class="hnr-muted-link">
-                      context
-                    </a>
-                  </>
-                )}
-                {page.onStoryTitle && page.onStoryUrl && (
-                  <>
-                    <span>|</span>
-                    <span>
-                      on:{' '}
-                      <a href={page.onStoryUrl} class="hnr-muted-link">
-                        {page.onStoryTitle}
+          <div class="flex items-start gap-2">
+            <button
+              type="button"
+              onClick={onBack}
+              title="Back to list (Backspace)"
+              aria-label="Back to list"
+              data-testid="item-back-btn"
+              class="hnr-back-btn mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border text-[16px] leading-none transition-colors"
+              style={{
+                backgroundColor: 'var(--hn-bg-surface)',
+                borderColor: 'var(--hn-border)',
+                color: 'var(--hn-text-secondary)',
+                borderRadius: 'var(--hn-radius)',
+              }}
+            >
+              ←
+            </button>
+
+            <div class="min-w-0 flex-1">
+              {page.isCommentItem ? (
+                <div class="hnr-meta py-1.5">
+                  <div class="flex flex-wrap items-center gap-x-1">
+                    {page.story.author && (
+                      <a
+                        href={
+                          page.story.authorUrl ??
+                          `https://news.ycombinator.com/user?id=${encodeURIComponent(page.story.author)}`
+                        }
+                        class="hnr-muted-link font-medium"
+                      >
+                        {page.story.author}
                       </a>
-                    </span>
-                  </>
-                )}
-              </div>
+                    )}
+                    {page.story.ageText && <span>{page.story.ageText}</span>}
+                    {page.parentUrl && (
+                      <>
+                        <span>|</span>
+                        <a href={page.parentUrl} class="hnr-muted-link">
+                          parent
+                        </a>
+                      </>
+                    )}
+                    {page.contextUrl && (
+                      <>
+                        <span>|</span>
+                        <a href={page.contextUrl} class="hnr-muted-link">
+                          context
+                        </a>
+                      </>
+                    )}
+                    {page.onStoryTitle && page.onStoryUrl && (
+                      <>
+                        <span>|</span>
+                        <span>
+                          on:{' '}
+                          <a href={page.onStoryUrl} class="hnr-muted-link">
+                            {page.onStoryTitle}
+                          </a>
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <StoryRow
+                  story={page.story}
+                  layout={layout}
+                  focused={false}
+                  onMarkVisited={onMarkVisited}
+                  onNavigate={onNavigate}
+                  hideCommentPill
+                />
+              )}
             </div>
-          ) : (
-            <StoryRow
-              story={page.story}
-              layout={layout}
-              focused={false}
-              actionClient={actionClient}
-              onNotify={onNotify}
-              onMarkVisited={onMarkVisited}
-              onNavigate={onNavigate}
-              showExtraActions
-            />
-          )}
+          </div>
 
           {page.textHtml && (
             <div
-              class="hnr-prose mt-3 px-2"
+              class="hnr-prose mt-3 pl-10"
               style={{ color: 'var(--hn-text)' }}
               dangerouslySetInnerHTML={{ __html: page.textHtml }}
             />
@@ -105,8 +121,6 @@ export function ItemView({
               comment={comment}
               depth={0}
               focusedId={focusedId}
-              actionClient={actionClient}
-              onNotify={onNotify}
               onNavigate={onNavigate}
             />
           ))

@@ -1,4 +1,3 @@
-import type { ActionClient } from '@/lib/actions';
 import type { LayoutPreset, StoryItem, StoryListPage, VisitedMap } from '@/lib/types';
 import { StoryRow, type FocusTarget } from './StoryRow';
 
@@ -8,8 +7,6 @@ interface StoryListProps {
   focusedIndex: number;
   focusTarget: FocusTarget;
   visitedMap: VisitedMap;
-  actionClient: ActionClient;
-  onNotify: (msg: string) => void;
   onMarkVisited: (story: StoryItem, kind: 'article' | 'comments') => void;
   onMarkUnread: (storyId: string, scope?: 'article' | 'comments' | 'all') => void;
   onNavigate?: (url: string, opts?: { newTab?: boolean; story?: StoryItem }) => void;
@@ -21,8 +18,6 @@ export function StoryList({
   focusedIndex,
   focusTarget,
   visitedMap,
-  actionClient,
-  onNotify,
   onMarkVisited,
   onMarkUnread,
   onNavigate,
@@ -45,8 +40,6 @@ export function StoryList({
             focused={idx === focusedIndex}
             focusTarget={focusTarget}
             visitedEntry={visitedMap[story.id]}
-            actionClient={actionClient}
-            onNotify={onNotify}
             onMarkVisited={onMarkVisited}
             onMarkUnread={onMarkUnread}
             onNavigate={onNavigate}
