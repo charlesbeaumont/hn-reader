@@ -101,25 +101,16 @@ test.describe('HN Reader MV3 extension', () => {
     expect(activeAttr).toBeNull();
   });
 
-  test('handles item comments collapse with left toggle, hidden composer by default, and POST /comment', async () => {
-    const requests: Array<{ method: string; url: string; body: string | null }> = [];
+  test('renders read-only item view without upvote, Add comment, or reply buttons and supports left collapse + depth bands', async () => {
     const page = await context.newPage();
-    page.on('request', (req) => {
-      const u = new URL(req.url());
-      if (u.pathname === '/comment') {
-        requests.push({ method: req.method(), url: req.url(), body: req.postData() });
-      }
-    });
-
     await page.goto('https://news.ycombinator.com/item?id=50872798', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('item-view')).toBeVisible();
 
-    // No upvote icons rendered
+    // Distraction-free reading: no upvote, no Add comment, no reply buttons
     await expect(page.locator('[data-testid^="upvote-"]')).toHaveCount(0);
-
-    // Top-level comment composer is hidden by default
     await expect(page.getByTestId('top-comment-form')).toHaveCount(0);
-    await expect(page.getByTestId('open-comment-composer')).toBeVisible();
+    await expect(page.getByTestId('open-comment-composer')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="reply-btn-"]')).toHaveCount(0);
 
     // Collapse first comment via left toggle button
     const firstCommentToggle = page.locator('[data-testid^="toggle-"]').first();
@@ -130,38 +121,37 @@ test.describe('HN Reader MV3 extension', () => {
 
     // Depth bands present on comment nodes
     await expect(page.locator('[data-depth-band="0"]').first()).toBeVisible();
-
-    // Open composer on demand and submit -> real POST /comment with hmac
-    await page.getByTestId('open-comment-composer').click();
-    await page.getByTestId('top-comment-textarea').fill('Testing optimistic reply!');
-    await page.getByTestId('top-comment-submit').click();
-    await expect(page.getByText('Testing optimistic reply!')).toBeVisible();
-
-    expect(
-      requests.some(
-        (r) =>
-          r.method === 'POST' &&
-          r.url.endsWith('/comment') &&
-          Boolean(r.body?.includes('hmac=fakehmac00000000000000000000000000000001')) &&
-          Boolean(r.body?.includes('text=Testing+optimistic+reply%21'))
-      )
-    ).toBe(true);
   });
 
-  test('supports keyboard navigation (j/k and /)', async () => {
+  test('supports arrow & vim keyboard navigation (↑/↓ rows, ← article, → comments, Enter opens)', async () => {
     const page = await context.newPage();
     await page.goto('https://news.ycombinator.com/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('story-list')).toBeVisible();
     await page.bringToFront();
 
-    await page.keyboard.press('j');
-    await expect(page.locator('[data-story-id]').nth(0)).toHaveAttribute('data-focused', 'true');
+    // ArrowDown focuses row 0 with article selected by default
+    await page.keyboard.press('ArrowDown');
+    const row0 = page.locator('[data-story-id]').nth(0);
+    await expect(row0).toHaveAttribute('data-focused', 'true');
+    await expect(row0).toHaveAttribute('data-focus-target', 'article');
 
+    // ArrowRight switches target to comments; ArrowLeft switches back to article
+    await page.keyboard.press('ArrowRight');
+    await expect(row0).toHaveAttribute('data-focus-target', 'comments');
+    await page.keyboard.press('ArrowLeft');
+    await expect(row0).toHaveAttribute('data-focus-target', 'article');
+
+    // j/ArrowDown moves to row 1; k/ArrowUp moves back to row 0
     await page.keyboard.press('j');
     await expect(page.locator('[data-story-id]').nth(1)).toHaveAttribute('data-focused', 'true');
+    await page.keyboard.press('ArrowUp');
+    await expect(row0).toHaveAttribute('data-focused', 'true');
 
-    await page.keyboard.press('k');
-    await expect(page.locator('[data-story-id]').nth(0)).toHaveAttribute('data-focused', 'true');
+    // Select comments on row 0 and press Enter -> navigates to that exact story's /item?id=...
+    const firstId = await row0.getAttribute('data-story-id');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/item\\?id=${firstId}`));
   });
 
   test('tracks article and comments visited states separately and persists across reload', async () => {

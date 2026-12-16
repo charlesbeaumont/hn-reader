@@ -1,13 +1,12 @@
 import { useState } from 'preact/hooks';
 import type { ActionClient } from '@/lib/actions';
-import type { CommentForm, CommentNode as CommentNodeModel } from '@/lib/types';
+import type { CommentNode as CommentNodeModel } from '@/lib/types';
 
 interface CommentNodeProps {
   comment: CommentNodeModel;
   depth?: number;
   focusedId?: string | null;
   actionClient: ActionClient;
-  currentUsername: string | null;
   onNotify: (msg: string) => void;
   onNavigate?: (url: string) => void;
 }
@@ -20,21 +19,11 @@ function countDescendants(node: CommentNodeModel): number {
   return count;
 }
 
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/\n\n+/g, '</p><p>')
-    .replace(/\n/g, '<br>');
-}
-
 export function CommentNode({
   comment,
   depth = 0,
   focusedId = null,
   actionClient,
-  currentUsername,
   onNotify,
   onNavigate,
 }: CommentNodeProps) {
@@ -42,16 +31,7 @@ export function CommentNode({
   const [favorited, setFavorited] = useState(comment.isFavorited);
   const [busy, setBusy] = useState(false);
 
-  const [replyOpen, setReplyOpen] = useState(false);
-  const [replyLoading, setReplyLoading] = useState(false);
-  const [replyForm, setReplyForm] = useState<CommentForm | null>(null);
-  const [replyText, setReplyText] = useState('');
-  const [replySubmitting, setReplySubmitting] = useState(false);
-  const [localReplies, setLocalReplies] = useState<CommentNodeModel[]>([]);
-
-  const allChildren =
-    localReplies.length > 0 ? [...localReplies, ...comment.children] : comment.children;
-  const hiddenCount = 1 + countDescendants(comment) + localReplies.length;
+  const hiddenCount = 1 + countDescendants(comment);
   const depthBand = depth % 6;
   const isFocused = focusedId === comment.id;
 
@@ -62,69 +42,6 @@ export function CommentNode({
     if (onNavigate && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
       e.preventDefault();
       onNavigate(url);
-    }
-  }
-
-  async function handleOpenReply() {
-    if (!comment.replyUrl) return;
-    if (replyOpen) {
-      setReplyOpen(false);
-      return;
-    }
-    setReplyOpen(true);
-    if (!replyForm) {
-      setReplyLoading(true);
-      const form = await actionClient.fetchReplyForm(comment.replyUrl);
-      setReplyLoading(false);
-      if (form) {
-        setReplyForm(form);
-      } else {
-        setReplyOpen(false);
-        onNotify('Sign in on Hacker News to reply inline.');
-      }
-    }
-  }
-
-  async function handleSubmitReply(e: Event) {
-    e.preventDefault();
-    if (!replyForm || replySubmitting || !replyText.trim()) return;
-    setReplySubmitting(true);
-    const text = replyText.trim();
-    const res = await actionClient.submitComment(replyForm, text);
-    setReplySubmitting(false);
-    if (res.ok) {
-      const optimistic: CommentNodeModel = {
-        id: `local-${Date.now()}`,
-        author: currentUsername || 'you',
-        authorUrl: currentUsername
-          ? `https://news.ycombinator.com/user?id=${encodeURIComponent(currentUsername)}`
-          : null,
-        isOp: false,
-        isNewUser: false,
-        ageText: 'just now',
-        ageIso: new Date().toISOString(),
-        itemUrl: comment.itemUrl,
-        textHtml: `<p>${escapeHtml(text)}</p>`,
-        colorClass: 'c00',
-        indent: comment.indent + 1,
-        isDead: false,
-        isFlagged: false,
-        isCollapsed: false,
-        upvoteUrl: null,
-        unvoteUrl: null,
-        downvoteUrl: null,
-        isUpvoted: false,
-        faveUrl: null,
-        isFavorited: false,
-        flagUrl: null,
-        replyUrl: null,
-        children: [],
-      };
-      setLocalReplies((prev) => [optimistic, ...prev]);
-      setReplyText('');
-      setReplyOpen(false);
-    } else {
-      onNotify(res.error || 'Failed to post reply.');
     }
   }
 
@@ -152,11 +69,19 @@ export function CommentNode({
       data-comment-id={comment.id}
       data-depth={depth}
       data-depth-band={depthBand}
+      data-focused={isFocused ? 'true' : undefined}
       class={`hnr-comment-node ${depth > 0 ? 'mt-2' : 'mt-3'}`}
     >
       <div
         class="hnr-comment-card"
-        style={isFocused ? { backgroundColor: 'var(--hn-bg-focus)' } : undefined}
+        style={
+          isFocused
+            ? {
+                backgroundColor: 'var(--hn-bg-focus)',
+                boxShadow: 'inset 3px 0 0 var(--hn-accent)',
+              }
+            : undefined
+        }
       >
         {/* Header row with prominent left-side collapse toggle */}
         <div class="flex items-center gap-2">
@@ -267,80 +192,15 @@ export function CommentNode({
               dangerouslySetInnerHTML={{ __html: comment.textHtml }}
             />
 
-            {comment.replyUrl && (
-              <div class="mt-1.5">
-                <button
-                  type="button"
-                  onClick={handleOpenReply}
-                  data-testid={`reply-btn-${comment.id}`}
-                  class="cursor-pointer border-0 bg-transparent p-0 underline"
-                  style={{ color: 'var(--hn-text-muted)', fontSize: 'var(--hn-size-meta)' }}
-                >
-                  {replyOpen ? 'cancel' : 'reply'}
-                </button>
-              </div>
-            )}
-
-            {replyOpen && (
-              <form onSubmit={handleSubmitReply} class="mt-2 max-w-[600px]">
-                {replyLoading ? (
-                  <div class="hnr-meta">Loading reply form…</div>
-                ) : (
-                  <>
-                    <textarea
-                      rows={4}
-                      value={replyText}
-                      onInput={(e) => setReplyText((e.target as HTMLTextAreaElement).value)}
-                      placeholder="Write a reply..."
-                      data-testid={`reply-textarea-${comment.id}`}
-                      class="w-full border p-2 outline-none focus:ring-1"
-                      style={{
-                        backgroundColor: 'var(--hn-bg-input)',
-                        borderColor: 'var(--hn-input-border)',
-                        color: 'var(--hn-text)',
-                        borderRadius: 'var(--hn-radius)',
-                        fontSize: 'var(--hn-size-body)',
-                        fontFamily: 'var(--hn-font-sans)',
-                      }}
-                    />
-                    <div class="mt-1.5 flex items-center gap-2">
-                      <button
-                        type="submit"
-                        disabled={replySubmitting || !replyText.trim()}
-                        data-testid={`reply-submit-${comment.id}`}
-                        class="cursor-pointer border px-2.5 py-1 text-[11.5px] disabled:opacity-50"
-                        style={{
-                          backgroundColor: 'var(--hn-bg-surface)',
-                          borderColor: 'var(--hn-input-border)',
-                          color: 'var(--hn-text)',
-                          borderRadius: 'var(--hn-radius)',
-                        }}
-                      >
-                        {replySubmitting ? 'Posting…' : 'reply'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setReplyOpen(false)}
-                        class="hnr-muted-link cursor-pointer border-0 bg-transparent text-[11.5px]"
-                      >
-                        cancel
-                      </button>
-                    </div>
-                  </>
-                )}
-              </form>
-            )}
-
-            {allChildren.length > 0 && (
+            {comment.children.length > 0 && (
               <div class="mt-1">
-                {allChildren.map((child) => (
+                {comment.children.map((child) => (
                   <CommentNode
                     key={child.id}
                     comment={child}
                     depth={depth + 1}
                     focusedId={focusedId}
                     actionClient={actionClient}
-                    currentUsername={currentUsername}
                     onNotify={onNotify}
                     onNavigate={onNavigate}
                   />

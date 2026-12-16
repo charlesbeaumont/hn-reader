@@ -14,6 +14,7 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { ItemView } from './components/ItemView';
 import { StoryList } from './components/StoryList';
+import type { FocusTarget } from './components/StoryRow';
 import { UserView } from './components/UserView';
 
 export interface AppProps {
@@ -28,8 +29,8 @@ export interface AppProps {
   actionClient: ActionClient;
   /** Optional inline CSS custom property overrides (used by Workbench Token Tuner) */
   tokenOverrides?: Record<string, string>;
-  /** Optional hook for workbench to route internal HN links between fixtures */
-  onNavigate?: (url: string) => void;
+  /** Optional hook for workbench to route links between fixtures / live proxy */
+  onNavigate?: (url: string, opts?: { newTab?: boolean; story?: StoryItem }) => void;
 }
 
 function isEditableElement(target: EventTarget | null): boolean {
@@ -53,6 +54,7 @@ export function App({
 }: AppProps) {
   const [resolvedPreset, setResolvedPreset] = useState<ThemePreset>(() => resolveThemePreset(theme));
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
+  const [focusTarget, setFocusTarget] = useState<FocusTarget>('article');
   const [notice, setNotice] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -85,6 +87,7 @@ export function App({
 
   useEffect(() => {
     setFocusedIndex(-1);
+    setFocusTarget('article');
   }, [page]);
 
   // Automatically record comments as visited (NOT the external article) when opening an item page
@@ -105,9 +108,11 @@ export function App({
   }, [notice]);
 
   const navigate = useCallback(
-    (url: string) => {
+    (url: string, opts?: { newTab?: boolean; story?: StoryItem }) => {
       if (onNavigate) {
-        onNavigate(url);
+        onNavigate(url, opts);
+      } else if (opts?.newTab) {
+        window.open(url, '_blank', 'noopener,noreferrer');
       } else {
         window.location.href = url;
       }
@@ -115,7 +120,9 @@ export function App({
     [onNavigate]
   );
 
-  // Keyboard navigation: j/k move, o/Enter open story, c open comments, / search, Esc clear
+  // Keyboard navigation:
+  //   Story list: ↑/↓ or j/k move rows, ← selects Article, → selects Comments, Enter opens (article in new tab, comments in current tab), o opens article, c opens comments
+  //   Item view:  ↑/↓ or j/k move top-level threads, ←/→/x/Enter toggles collapse on focused comment
   useLayoutEffect(() => {
     const itemCount =
       page.kind === 'stories'
@@ -123,6 +130,20 @@ export function App({
         : page.kind === 'item'
           ? page.comments.length
           : 0;
+
+    function scrollFocusedIntoView(index: number) {
+      const root = rootRef.current;
+      if (!root) return;
+      const selector =
+        page.kind === 'stories'
+          ? `[data-story-id="${page.stories[index]?.id}"]`
+          : page.kind === 'item'
+            ? `[data-comment-id="${page.comments[index]?.id}"]`
+            : null;
+      if (!selector) return;
+      const el = root.querySelector(selector);
+      el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
 
     function onKeyDown(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -147,52 +168,75 @@ export function App({
 
       if (itemCount === 0) return;
 
-      if (e.key === 'j') {
+      if (e.key === 'j' || e.key === 'ArrowDown') {
         e.preventDefault();
         setFocusedIndex((prev) => {
           const next = Math.min(itemCount - 1, prev + 1);
           scrollFocusedIntoView(next);
           return next;
         });
-      } else if (e.key === 'k') {
+        return;
+      }
+
+      if (e.key === 'k' || e.key === 'ArrowUp') {
         e.preventDefault();
         setFocusedIndex((prev) => {
           const next = Math.max(0, prev <= 0 ? 0 : prev - 1);
           scrollFocusedIntoView(next);
           return next;
         });
-      } else if (page.kind === 'stories' && focusedIndex >= 0) {
+        return;
+      }
+
+      if (page.kind === 'stories' && focusedIndex >= 0) {
         const story = page.stories[focusedIndex];
         if (!story) return;
-        if (e.key === 'o' || e.key === 'Enter') {
+
+        if (e.key === 'ArrowLeft') {
           e.preventDefault();
-          onMarkVisited(story, 'article');
-          navigate(story.url);
+          setFocusTarget('article');
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setFocusTarget('comments');
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (focusTarget === 'comments') {
+            onMarkVisited(story, 'comments');
+            navigate(story.itemUrl, { newTab: false, story });
+          } else {
+            const isExternal = story.url !== story.itemUrl;
+            onMarkVisited(story, isExternal ? 'article' : 'comments');
+            navigate(story.url, { newTab: isExternal, story });
+          }
+        } else if (e.key === 'o') {
+          e.preventDefault();
+          const isExternal = story.url !== story.itemUrl;
+          onMarkVisited(story, isExternal ? 'article' : 'comments');
+          navigate(story.url, { newTab: isExternal, story });
         } else if (e.key === 'c') {
           e.preventDefault();
           onMarkVisited(story, 'comments');
-          navigate(story.itemUrl);
+          navigate(story.itemUrl, { newTab: false, story });
+        }
+        return;
+      }
+
+      if (page.kind === 'item' && focusedIndex >= 0) {
+        const comment = page.comments[focusedIndex];
+        if (!comment) return;
+        if (e.key === 'x' || e.key === 'Enter' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          const btn = rootRef.current?.querySelector<HTMLButtonElement>(
+            `[data-testid="toggle-${comment.id}"]`
+          );
+          btn?.click();
         }
       }
     }
 
-    function scrollFocusedIntoView(index: number) {
-      const root = rootRef.current;
-      if (!root) return;
-      const selector =
-        page.kind === 'stories'
-          ? `[data-story-id="${page.stories[index]?.id}"]`
-          : page.kind === 'item'
-            ? `[data-comment-id="${page.comments[index]?.id}"]`
-            : null;
-      if (!selector) return;
-      const el = root.querySelector(selector);
-      el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [page, focusedIndex, navigate, onMarkVisited]);
+  }, [page, focusedIndex, focusTarget, navigate, onMarkVisited]);
 
   return (
     <div
@@ -243,6 +287,7 @@ export function App({
             page={page}
             layout={layout}
             focusedIndex={focusedIndex}
+            focusTarget={focusTarget}
             visitedMap={visitedMap}
             actionClient={actionClient}
             onNotify={notify}
@@ -276,6 +321,41 @@ export function App({
           searchInputRef={searchInputRef}
         />
       </div>
+
+      {/* Subtle keyboard navigation legend while a row/thread is focused */}
+      {focusedIndex >= 0 && (
+        <div
+          data-testid="kbd-hint"
+          class="fixed right-3 bottom-3 z-40 hidden border px-2.5 py-1 text-[11px] shadow-sm sm:block"
+          style={{
+            backgroundColor: 'var(--hn-bg-sheet)',
+            borderColor: 'var(--hn-border)',
+            color: 'var(--hn-text-muted)',
+            borderRadius: 'var(--hn-radius)',
+          }}
+        >
+          {page.kind === 'stories' ? (
+            <span>
+              <strong style={{ color: 'var(--hn-text)' }}>↑↓</strong> select ·{' '}
+              <strong style={{ color: focusTarget === 'article' ? 'var(--hn-accent)' : 'var(--hn-text)' }}>
+                ← article
+              </strong>{' '}
+              /{' '}
+              <strong style={{ color: focusTarget === 'comments' ? 'var(--hn-accent)' : 'var(--hn-text)' }}>
+                → comments
+              </strong>{' '}
+              · <strong style={{ color: 'var(--hn-text)' }}>↵</strong> open ·{' '}
+              <strong style={{ color: 'var(--hn-text)' }}>esc</strong> clear
+            </span>
+          ) : (
+            <span>
+              <strong style={{ color: 'var(--hn-text)' }}>↑↓</strong> threads ·{' '}
+              <strong style={{ color: 'var(--hn-text)' }}>←/→/↵</strong> collapse ·{' '}
+              <strong style={{ color: 'var(--hn-text)' }}>esc</strong> clear
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

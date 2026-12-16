@@ -3,16 +3,19 @@ import type { ActionClient } from '@/lib/actions';
 import { getNewCommentCount } from '@/lib/history';
 import type { LayoutPreset, StoryItem, VisitedEntry } from '@/lib/types';
 
+export type FocusTarget = 'article' | 'comments';
+
 interface StoryRowProps {
   story: StoryItem;
   layout: LayoutPreset;
   focused: boolean;
+  focusTarget?: FocusTarget;
   visitedEntry?: VisitedEntry;
   actionClient: ActionClient;
   onNotify: (msg: string) => void;
   onMarkVisited?: (story: StoryItem, kind: 'article' | 'comments') => void;
   onMarkUnread?: (storyId: string, scope?: 'article' | 'comments' | 'all') => void;
-  onNavigate?: (url: string) => void;
+  onNavigate?: (url: string, opts?: { newTab?: boolean; story?: StoryItem }) => void;
   showExtraActions?: boolean;
 }
 
@@ -20,6 +23,7 @@ export function StoryRow({
   story,
   layout,
   focused,
+  focusTarget = 'article',
   visitedEntry,
   actionClient,
   onNotify,
@@ -39,11 +43,14 @@ export function StoryRow({
     ? getNewCommentCount(story.commentCount, visitedEntry)
     : 0;
 
+  const articleSelected = focused && focusTarget === 'article';
+  const commentsSelected = focused && focusTarget === 'comments';
+
   function handleLinkClick(e: MouseEvent, url: string, kind: 'article' | 'comments') {
     onMarkVisited?.(story, kind);
     if (onNavigate && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
       e.preventDefault();
-      onNavigate(url);
+      onNavigate(url, { newTab: kind === 'article' && url !== story.itemUrl, story });
     }
   }
 
@@ -111,6 +118,7 @@ export function StoryRow({
       class="hnr-story-row flex items-start gap-2"
       data-story-id={story.id}
       data-focused={focused ? 'true' : undefined}
+      data-focus-target={focused ? focusTarget : undefined}
       data-article-visited={isArticleVisited ? 'true' : undefined}
       data-comments-visited={isCommentsVisited ? 'true' : undefined}
     >
@@ -134,7 +142,7 @@ export function StoryRow({
             onAuxClick={(e) => handleAuxClick(e, 'article')}
             data-testid={`story-link-${story.id}`}
             data-article-visited={isArticleVisited ? 'true' : undefined}
-            class="hnr-story-link"
+            class={`hnr-story-link ${articleSelected ? 'hnr-kbd-selected' : ''}`}
           >
             {story.title}
           </a>
@@ -280,7 +288,7 @@ export function StoryRow({
                 onAuxClick={(e) => handleAuxClick(e, 'comments')}
                 data-testid={`comments-link-${story.id}`}
                 data-comments-visited={isCommentsVisited ? 'true' : undefined}
-                class="hnr-comments-link"
+                class={`hnr-comments-link ${commentsSelected ? 'hnr-kbd-selected' : ''}`}
               >
                 {story.commentLabel}
                 {isCommentsVisited ? ' ✓' : ''}
@@ -305,7 +313,7 @@ export function StoryRow({
         </div>
       </div>
 
-      {/* Modern layout: right-aligned comments pill with its own independent visited state */}
+      {/* Modern layout: right-aligned comments pill with independent visited & keyboard focus state */}
       {isModern && story.commentLabel && !showExtraActions && (
         <div class="ml-2 flex shrink-0 items-center gap-1.5 self-center">
           {newComments > 0 && (
@@ -329,7 +337,9 @@ export function StoryRow({
             onAuxClick={(e) => handleAuxClick(e, 'comments')}
             data-testid={`comments-link-${story.id}`}
             data-comments-visited={isCommentsVisited ? 'true' : undefined}
-            class="hnr-comment-pill inline-flex items-center gap-1 px-2.5 py-1 text-[12px] font-medium tabular-nums"
+            class={`hnr-comment-pill inline-flex items-center gap-1 px-2.5 py-1 text-[12px] font-medium tabular-nums ${
+              commentsSelected ? 'hnr-kbd-selected' : ''
+            }`}
             title={
               isCommentsVisited
                 ? `${story.commentLabel} (visited)`

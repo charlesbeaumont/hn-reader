@@ -30,6 +30,13 @@ export default defineConfig({
   server: {
     port: 4173,
     strictPort: true,
+    proxy: {
+      '/hn-proxy': {
+        target: 'https://news.ycombinator.com',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/hn-proxy/, ''),
+      },
+    },
     fs: {
       allow: [import.meta.dirname],
     },

@@ -148,7 +148,7 @@ function ShadowStage({
   onMarkUnread: (storyId: string, scope?: 'article' | 'comments' | 'all') => void;
   actionClient: ActionClient;
   tokenOverrides: Record<string, string>;
-  onNavigate: (url: string) => void;
+  onNavigate: (url: string, opts?: { newTab?: boolean; story?: StoryItem }) => void;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -209,6 +209,8 @@ function ShadowStage({
 
 function Workbench() {
   const [fixtureId, setFixtureId] = useState<string>('frontpage');
+  const [livePage, setLivePage] = useState<{ url: string; html: string } | null>(null);
+  const [loadingLive, setLoadingLive] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [layout, setLayout] = useState<LayoutPreset>('modern');
   const [viewportId, setViewportId] = useState<string>('full');
@@ -222,9 +224,10 @@ function Workbench() {
   const viewport = VIEWPORTS.find((v) => v.id === viewportId) ?? VIEWPORTS[0]!;
 
   const parsedPage = useMemo(() => {
-    const doc = new DOMParser().parseFromString(fixture.html, 'text/html');
-    return parsePage(doc, fixture.url);
-  }, [fixture]);
+    const source = livePage ?? fixture;
+    const doc = new DOMParser().parseFromString(source.html, 'text/html');
+    return parsePage(doc, source.url);
+  }, [fixture, livePage]);
 
   const [visitedMap, setVisitedMap] = useState<VisitedMap>(() =>
     createInitialDemoVisited(
@@ -266,33 +269,66 @@ function Workbench() {
   );
 
   const handleNavigate = useCallback(
-    (rawUrl: string) => {
+    (rawUrl: string, opts?: { newTab?: boolean; story?: StoryItem }) => {
       appendLog('NAVIGATE', rawUrl);
       try {
         const parsed = new URL(rawUrl, 'https://news.ycombinator.com');
-        if (parsed.hostname === 'news.ycombinator.com') {
+        if (parsed.hostname === 'news.ycombinator.com' && !opts?.newTab) {
           const p = parsed.pathname.replace(/\/+$/, '') || '/';
           if (p === '/item') {
             const id = parsed.searchParams.get('id');
             if (id === '50872798') {
+              setLivePage(null);
               setFixtureId('item-logged-in');
-            } else {
-              setFixtureId('item-deep-thread');
+              window.scrollTo({ top: 0 });
+              return;
             }
-            window.scrollTo({ top: 0 });
+            if (id === '50906571') {
+              setLivePage(null);
+              setFixtureId('item-deep-thread');
+              window.scrollTo({ top: 0 });
+              return;
+            }
+            // Fetch the exact HN item via the local Vite dev proxy so you read the right thread
+            setLoadingLive(true);
+            void fetch(`/hn-proxy${parsed.pathname}${parsed.search}`)
+              .then((res) => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.text();
+              })
+              .then((html) => {
+                setLivePage({ url: parsed.toString(), html });
+                window.scrollTo({ top: 0 });
+              })
+              .catch((err) => {
+                appendLog('FETCH ERROR', String(err));
+              })
+              .finally(() => setLoadingLive(false));
             return;
           }
           if (p === '/newcomments' || p === '/threads') {
+            setLivePage(null);
             setFixtureId('comments');
             window.scrollTo({ top: 0 });
             return;
           }
           if (p === '/user') {
+            setLivePage(null);
             setFixtureId('user');
             window.scrollTo({ top: 0 });
             return;
           }
-          if (p === '/' || p === '/news' || p === '/newest' || p === '/front' || p === '/ask' || p === '/show' || p === '/jobs' || p === '/from') {
+          if (
+            p === '/' ||
+            p === '/news' ||
+            p === '/newest' ||
+            p === '/front' ||
+            p === '/ask' ||
+            p === '/show' ||
+            p === '/jobs' ||
+            p === '/from'
+          ) {
+            setLivePage(null);
             setFixtureId('frontpage');
             window.scrollTo({ top: 0 });
             return;
@@ -587,9 +623,16 @@ function Workbench() {
       >
         <strong style={{ color: '#ff6600' }}>HN Workbench</strong>
 
+        {loadingLive && (
+          <span style={{ color: '#ff944d', fontSize: '11px' }}>Loading thread…</span>
+        )}
+
         <select
           value={fixtureId}
-          onChange={(e) => setFixtureId((e.target as HTMLSelectElement).value)}
+          onChange={(e) => {
+            setLivePage(null);
+            setFixtureId((e.target as HTMLSelectElement).value);
+          }}
           style={{ background: '#222', color: '#fff', border: '1px solid #444', borderRadius: '4px', padding: '2px 6px' }}
         >
           {FIXTURES.map((f) => (

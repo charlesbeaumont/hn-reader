@@ -1,6 +1,5 @@
-import { useState } from 'preact/hooks';
 import type { ActionClient } from '@/lib/actions';
-import type { CommentNode as CommentNodeModel, ItemPage, LayoutPreset, StoryItem } from '@/lib/types';
+import type { ItemPage, LayoutPreset, StoryItem } from '@/lib/types';
 import { CommentNode } from './CommentNode';
 import { StoryRow } from './StoryRow';
 
@@ -11,16 +10,7 @@ interface ItemViewProps {
   actionClient: ActionClient;
   onNotify: (msg: string) => void;
   onMarkVisited?: (story: StoryItem, kind: 'article' | 'comments') => void;
-  onNavigate?: (url: string) => void;
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/\n\n+/g, '</p><p>')
-    .replace(/\n/g, '<br>');
+  onNavigate?: (url: string, opts?: { newTab?: boolean; story?: StoryItem }) => void;
 }
 
 export function ItemView({
@@ -32,58 +22,7 @@ export function ItemView({
   onMarkVisited,
   onNavigate,
 }: ItemViewProps) {
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [commentText, setCommentText] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [localComments, setLocalComments] = useState<CommentNodeModel[]>([]);
-
-  const allComments =
-    localComments.length > 0 ? [...localComments, ...page.comments] : page.comments;
-  const focusedId = focusedIndex >= 0 ? (allComments[focusedIndex]?.id ?? null) : null;
-
-  async function handleSubmitTopComment(e: Event) {
-    e.preventDefault();
-    if (!page.commentForm || submitting || !commentText.trim()) return;
-    setSubmitting(true);
-    const text = commentText.trim();
-    const res = await actionClient.submitComment(page.commentForm, text);
-    setSubmitting(false);
-
-    if (res.ok) {
-      const newComment: CommentNodeModel = {
-        id: `local-${Date.now()}`,
-        author: page.nav.username || 'you',
-        authorUrl: page.nav.username
-          ? `https://news.ycombinator.com/user?id=${encodeURIComponent(page.nav.username)}`
-          : null,
-        isOp: Boolean(page.nav.username && page.story?.author === page.nav.username),
-        isNewUser: false,
-        ageText: 'just now',
-        ageIso: new Date().toISOString(),
-        itemUrl: page.story?.itemUrl ?? '#',
-        textHtml: `<p>${escapeHtml(text)}</p>`,
-        colorClass: 'c00',
-        indent: 0,
-        isDead: false,
-        isFlagged: false,
-        isCollapsed: false,
-        upvoteUrl: null,
-        unvoteUrl: null,
-        downvoteUrl: null,
-        isUpvoted: false,
-        faveUrl: null,
-        isFavorited: false,
-        flagUrl: null,
-        replyUrl: null,
-        children: [],
-      };
-      setLocalComments((prev) => [newComment, ...prev]);
-      setCommentText('');
-      setComposerOpen(false);
-    } else {
-      onNotify(res.error || 'Could not post comment.');
-    }
-  }
+  const focusedId = focusedIndex >= 0 ? (page.comments[focusedIndex]?.id ?? null) : null;
 
   return (
     <main class="px-3 pt-3 pb-4" data-testid="item-view">
@@ -156,81 +95,17 @@ export function ItemView({
         </section>
       )}
 
-      {/* Top-level comment composer hidden by default to prioritize reading */}
-      {page.commentForm && (
-        <div class="mt-3 px-2">
-          {!composerOpen ? (
-            <button
-              type="button"
-              onClick={() => setComposerOpen(true)}
-              data-testid="open-comment-composer"
-              class="hnr-muted-link cursor-pointer border px-2.5 py-1 text-[11.5px]"
-              style={{
-                backgroundColor: 'var(--hn-bg-surface)',
-                borderColor: 'var(--hn-border)',
-                borderRadius: 'var(--hn-radius)',
-              }}
-            >
-              Add comment
-            </button>
-          ) : (
-            <form onSubmit={handleSubmitTopComment} class="max-w-[660px]" data-testid="top-comment-form">
-              <textarea
-                rows={5}
-                value={commentText}
-                onInput={(e) => setCommentText((e.target as HTMLTextAreaElement).value)}
-                placeholder="Write a comment..."
-                data-testid="top-comment-textarea"
-                class="w-full border p-2 outline-none focus:ring-1"
-                style={{
-                  backgroundColor: 'var(--hn-bg-input)',
-                  borderColor: 'var(--hn-input-border)',
-                  color: 'var(--hn-text)',
-                  borderRadius: 'var(--hn-radius)',
-                  fontSize: 'var(--hn-size-body)',
-                  fontFamily: 'var(--hn-font-sans)',
-                }}
-              />
-              <div class="mt-2 flex items-center gap-2">
-                <button
-                  type="submit"
-                  disabled={submitting || !commentText.trim()}
-                  data-testid="top-comment-submit"
-                  class="cursor-pointer border px-3 py-1 text-[12px] disabled:opacity-50"
-                  style={{
-                    backgroundColor: 'var(--hn-bg-surface)',
-                    borderColor: 'var(--hn-input-border)',
-                    color: 'var(--hn-text)',
-                    borderRadius: 'var(--hn-radius)',
-                  }}
-                >
-                  {submitting ? 'Posting…' : 'add comment'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setComposerOpen(false)}
-                  class="hnr-muted-link cursor-pointer border-0 bg-transparent text-[12px]"
-                >
-                  cancel
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-      )}
-
       <section class="mt-3" aria-label="Comments" data-testid="comment-tree">
-        {allComments.length === 0 ? (
+        {page.comments.length === 0 ? (
           <p class="hnr-meta px-2">No comments yet.</p>
         ) : (
-          allComments.map((comment) => (
+          page.comments.map((comment) => (
             <CommentNode
               key={comment.id}
               comment={comment}
               depth={0}
               focusedId={focusedId}
               actionClient={actionClient}
-              currentUsername={page.nav.username}
               onNotify={onNotify}
               onNavigate={onNavigate}
             />
