@@ -1,0 +1,42 @@
+{
+  "name": "hn-reader",
+  "version": "0.1.0",
+  "description": "Clean, fast, keyboard-friendly Manifest V3 reader extension for Hacker News.",
+  "license": "MIT",
+  "author": "Charles Beaumont",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/charlesbeaumont/hn-reader.git"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "postinstall": "wxt prepare",
+    "icon:generate": "swift scripts/icon-hn-reader.swift",
+    "workbench": "vite --config vite.workbench.config.ts",
+    "fixtures:capture": "node scripts/capture-fixtures.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "wxt build && playwright test",
+    "eval:screenshots": "wxt build && node scripts/eval-screenshots.mjs",
+    "typecheck": "wxt prepare && tsc --noEmit"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "happy-dom": "^21.0.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "wxt": "^0.21.5"
+  }
+}

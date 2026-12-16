@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+body {
+  margin: 0;
+  width: 270px;
+  font-family: Verdana, Geneva, sans-serif;
+  background-color: #f6f6ef;
+  color: #111111;
+}

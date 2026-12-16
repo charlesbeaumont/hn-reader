@@ -1,0 +1,276 @@
+/*
+ * HN Reader — Design Tokens (Single Source of Truth)
+ *
+ * Two orthogonal axes on .hnr-root:
+ *   1. data-theme="light" | "sepia" | "dark"   (color palette)
+ *   2. data-layout="classic" | "modern"        (typography, spacing, chrome)
+ *
+ * Edit values here or dial them in live with the Workbench "Tokens" panel.
+ */
+
+:host,
+.hnr-root {
+  /* ─── Typography (Classic HN baseline) ─── */
+  --hn-font-sans: Verdana, Geneva, sans-serif;
+  --hn-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --hn-size-title: 13.333px;
+  --hn-size-body: 12px;
+  --hn-size-meta: 10.5px;
+  --hn-size-rank: 13.333px;
+  --hn-leading-title: 1.35;
+  --hn-leading-body: 1.45;
+  --hn-weight-title: 400;
+  --hn-measure: 100%;
+
+  /* ─── Layout & Density (Classic HN baseline) ─── */
+  --hn-shell-pt: 8px;
+  --hn-shell-pb: 16px;
+  --hn-sheet-width: 85%;
+  --hn-sheet-max-w: 1200px;
+  --hn-sheet-radius: 0px;
+  --hn-sheet-border: transparent;
+  --hn-header-px: 6px;
+  --hn-header-py: 3px;
+  --hn-row-px: 8px;
+  --hn-row-py: 4px;
+  --hn-row-gap: 3px;
+  --hn-row-divider: transparent;
+  --hn-radius: 2px;
+  --hn-indent-step: 26px;
+  --hn-indent-step-mobile: 16px;
+
+  /* ─── Visited Behavior (Article & Comments tracked separately) ─── */
+  --hn-visited-title-opacity: 0.72;
+
+  /* ─── Theme Colors: Light (Classic HN) ─── */
+  --hn-bg-canvas: #ffffff;
+  --hn-bg-sheet: #f6f6ef;
+  --hn-bg-surface: #efefe7;
+  --hn-bg-hover: #efefe5;
+  --hn-bg-focus: #ebeadd;
+  --hn-bg-code: #ebebdf;
+  --hn-bg-input: #ffffff;
+
+  --hn-header-bg: #ff6600;
+  --hn-header-fg: #000000;
+  --hn-header-muted: #261000;
+  --hn-header-active: #ffffff;
+  --hn-header-border: transparent;
+  --hn-logo-bg: #ff6600;
+  --hn-logo-fg: #ffffff;
+  --hn-logo-border: #ffffff;
+
+  --hn-text: #000000;
+  --hn-text-secondary: #4a4a45;
+  --hn-text-muted: #76766e;
+  --hn-link-visited: #7d7d74;
+  --hn-accent: #ff6600;
+  --hn-accent-soft: #fff0e5;
+
+  --hn-border: #e5e5dc;
+  --hn-border-subtle: #ecece3;
+  --hn-input-border: #828282;
+  --hn-new-user: #3c963c;
+  --hn-danger: #c62828;
+  --hn-guide: #dcdcd2;
+  --hn-guide-hover: #ff6600;
+
+  /* Separate visited styling for article vs comments */
+  --hn-visited-badge-bg: #e7e7dc;
+  --hn-visited-badge-fg: #6b6b63;
+  --hn-comments-visited-bg: #eaeae0;
+  --hn-comments-visited-fg: #828278;
+  --hn-comments-visited-border: #dcdcd0;
+  --hn-new-badge-bg: #fff0e5;
+  --hn-new-badge-fg: #c94f00;
+
+  /* Gentle comment nesting layer colors (6-step cycle) — Light */
+  --hn-depth-0-rail: #e0915c;
+  --hn-depth-0-tint: rgba(224, 145, 92, 0.04);
+  --hn-depth-1-rail: #6f98c4;
+  --hn-depth-1-tint: rgba(111, 152, 196, 0.045);
+  --hn-depth-2-rail: #6ba882;
+  --hn-depth-2-tint: rgba(107, 168, 130, 0.045);
+  --hn-depth-3-rail: #9a82bf;
+  --hn-depth-3-tint: rgba(154, 130, 191, 0.045);
+  --hn-depth-4-rail: #c97f92;
+  --hn-depth-4-tint: rgba(201, 127, 146, 0.045);
+  --hn-depth-5-rail: #62a5ad;
+  --hn-depth-5-tint: rgba(98, 165, 173, 0.045);
+}
+
+/* ─── Theme Colors: Dark ─── */
+:host([data-theme="dark"]),
+.hnr-root[data-theme="dark"] {
+  --hn-bg-canvas: #121211;
+  --hn-bg-sheet: #1a1a18;
+  --hn-bg-surface: #232320;
+  --hn-bg-hover: #242420;
+  --hn-bg-focus: #2a2a25;
+  --hn-bg-code: #252521;
+  --hn-bg-input: #141412;
+
+  --hn-header-bg: #c94f00;
+  --hn-header-fg: #111110;
+  --hn-header-muted: #261205;
+  --hn-header-active: #ffffff;
+  --hn-header-border: transparent;
+  --hn-logo-bg: #ff6600;
+  --hn-logo-fg: #ffffff;
+  --hn-logo-border: rgba(255, 255, 255, 0.85);
+
+  --hn-text: #eae8e1;
+  --hn-text-secondary: #b8b5ac;
+  --hn-text-muted: #939087;
+  --hn-link-visited: #7c7a72;
+  --hn-accent: #ff7a1f;
+  --hn-accent-soft: rgba(255, 122, 31, 0.14);
+
+  --hn-border: #2e2e2a;
+  --hn-border-subtle: #252522;
+  --hn-input-border: #4a4a44;
+  --hn-new-user: #58b958;
+  --hn-danger: #ef5350;
+  --hn-guide: #33332e;
+  --hn-guide-hover: #ff7a1f;
+
+  --hn-visited-badge-bg: #272723;
+  --hn-visited-badge-fg: #8c8a82;
+  --hn-comments-visited-bg: #1e1e1b;
+  --hn-comments-visited-fg: #75736c;
+  --hn-comments-visited-border: #2b2b27;
+  --hn-new-badge-bg: rgba(255, 122, 31, 0.16);
+  --hn-new-badge-fg: #ff944d;
+
+  /* Gentle comment nesting layer colors — Dark */
+  --hn-depth-0-rail: #c97b45;
+  --hn-depth-0-tint: rgba(201, 123, 69, 0.055);
+  --hn-depth-1-rail: #5e89b8;
+  --hn-depth-1-tint: rgba(94, 137, 184, 0.06);
+  --hn-depth-2-rail: #5b9972;
+  --hn-depth-2-tint: rgba(91, 153, 114, 0.06);
+  --hn-depth-3-rail: #8d74b5;
+  --hn-depth-3-tint: rgba(141, 116, 181, 0.06);
+  --hn-depth-4-rail: #bd6e83;
+  --hn-depth-4-tint: rgba(189, 110, 131, 0.06);
+  --hn-depth-5-rail: #5498a1;
+  --hn-depth-5-tint: rgba(84, 152, 161, 0.06);
+}
+
+/* ─── Theme Colors: Sepia ─── */
+:host([data-theme="sepia"]),
+.hnr-root[data-theme="sepia"] {
+  --hn-bg-canvas: #ece3ce;
+  --hn-bg-sheet: #f7f1e1;
+  --hn-bg-surface: #eee6d3;
+  --hn-bg-hover: #efe7d4;
+  --hn-bg-focus: #e9dfc8;
+  --hn-bg-code: #ece4d0;
+  --hn-bg-input: #fcf9f0;
+
+  --hn-header-bg: #e05a00;
+  --hn-header-fg: #1a140d;
+  --hn-header-muted: #301c0b;
+  --hn-header-active: #ffffff;
+  --hn-header-border: transparent;
+  --hn-logo-bg: #ff6600;
+  --hn-logo-fg: #ffffff;
+  --hn-logo-border: #ffffff;
+
+  --hn-text: #2a2117;
+  --hn-text-secondary: #544738;
+  --hn-text-muted: #756855;
+  --hn-link-visited: #857764;
+  --hn-accent: #d95400;
+  --hn-accent-soft: #f5e2cf;
+
+  --hn-border: #ded4bd;
+  --hn-border-subtle: #e7dec9;
+  --hn-input-border: #9a8d79;
+  --hn-new-user: #357a35;
+  --hn-danger: #b71c1c;
+  --hn-guide: #dcd2bc;
+  --hn-guide-hover: #d95400;
+
+  --hn-visited-badge-bg: #e7dec9;
+  --hn-visited-badge-fg: #756855;
+  --hn-comments-visited-bg: #eee6d3;
+  --hn-comments-visited-fg: #857764;
+  --hn-comments-visited-border: #dcd2bc;
+  --hn-new-badge-bg: #f5e2cf;
+  --hn-new-badge-fg: #b84400;
+
+  /* Gentle comment nesting layer colors — Sepia */
+  --hn-depth-0-rail: #cf804a;
+  --hn-depth-0-tint: rgba(207, 128, 74, 0.05);
+  --hn-depth-1-rail: #658bb3;
+  --hn-depth-1-tint: rgba(101, 139, 179, 0.05);
+  --hn-depth-2-rail: #649975;
+  --hn-depth-2-tint: rgba(100, 153, 117, 0.05);
+  --hn-depth-3-rail: #8d76b0;
+  --hn-depth-3-tint: rgba(141, 118, 176, 0.05);
+  --hn-depth-4-rail: #ba7386;
+  --hn-depth-4-tint: rgba(186, 115, 134, 0.05);
+  --hn-depth-5-rail: #5a969e;
+  --hn-depth-5-tint: rgba(90, 150, 158, 0.05);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * Layout Preset: Modern
+ * ═══════════════════════════════════════════════════════════════ */
+.hnr-root[data-layout="modern"] {
+  --hn-font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  --hn-size-title: 15px;
+  --hn-size-body: 14px;
+  --hn-size-meta: 12px;
+  --hn-size-rank: 12.5px;
+  --hn-leading-title: 1.4;
+  --hn-leading-body: 1.6;
+  --hn-weight-title: 500;
+  --hn-measure: 68ch;
+
+  --hn-shell-pt: 0px;
+  --hn-shell-pb: 40px;
+  --hn-sheet-width: 100%;
+  --hn-sheet-max-w: 940px;
+  --hn-sheet-radius: 0px;
+  --hn-header-px: 16px;
+  --hn-header-py: 10px;
+  --hn-row-px: 16px;
+  --hn-row-py: 10px;
+  --hn-row-gap: 0px;
+  --hn-row-divider: var(--hn-border-subtle);
+  --hn-radius: 6px;
+  --hn-indent-step: 26px;
+  --hn-indent-step-mobile: 16px;
+  --hn-visited-title-opacity: 0.68;
+
+  /* Calm header chrome instead of full-bleed orange bar */
+  --hn-header-bg: var(--hn-bg-sheet);
+  --hn-header-fg: var(--hn-text);
+  --hn-header-muted: var(--hn-text-muted);
+  --hn-header-active: var(--hn-accent);
+  --hn-header-border: var(--hn-border);
+  --hn-logo-bg: var(--hn-accent);
+  --hn-logo-fg: #ffffff;
+  --hn-logo-border: transparent;
+}
+
+.hnr-root[data-layout="modern"][data-theme="light"] {
+  --hn-bg-canvas: #fafafa;
+  --hn-bg-sheet: #ffffff;
+  --hn-bg-surface: #f4f4f1;
+  --hn-bg-hover: #f7f7f4;
+  --hn-bg-focus: #f2f2ec;
+  --hn-bg-code: #f3f3ee;
+  --hn-text: #141413;
+  --hn-text-muted: #6e6e67;
+  --hn-link-visited: #7a7a72;
+  --hn-border: #e7e7e2;
+  --hn-border-subtle: #efefea;
+  --hn-visited-badge-bg: #efefea;
+  --hn-visited-badge-fg: #6e6e67;
+  --hn-comments-visited-bg: #f6f6f2;
+  --hn-comments-visited-fg: #8c8c84;
+  --hn-comments-visited-border: #e8e8e2;
+}

@@ -1,8 +1,25 @@
+# Dependencies
 node_modules/
+
+# Build & extension outputs
 dist/
 .output/
 .wxt/
+release/
+*.zip
+
+# Test, eval & Playwright artifacts
 eval-output/
 test-results/
 playwright-report/
+blob-report/
+coverage/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS & editors
 .DS_Store
+*.log

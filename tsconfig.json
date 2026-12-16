@@ -1,0 +1,29 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@fixtures/*": [
+        "./fixtures/*"
+      ]
+    }
+  },
+  "include": [
+    ".wxt/types/**/*.d.ts",
+    "entrypoints/**/*",
+    "src/**/*",
+    "dev/**/*",
+    "tests/**/*",
+    "wxt.config.ts",
+    "vite.workbench.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts"
+  ]
+}
