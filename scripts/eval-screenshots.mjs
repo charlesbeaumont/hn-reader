@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const EXTENSION_PATH = path.resolve(__dirname, '../.output/chrome-mv3');
+const EXTENSION_PATH = path.resolve(__dirname, '../dist/chrome-mv3');
 const FIXTURES_DIR = path.resolve(__dirname, '../fixtures');
 const OUT_DIR = path.resolve(__dirname, '../eval-output');
 

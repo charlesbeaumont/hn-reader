@@ -33,7 +33,7 @@ jobs:
           pnpm zip
           mkdir -p release
           VERSION="${GITHUB_REF_NAME#v}"
-          cp .output/hn-reader-*-chrome.zip "release/hn-reader-v${VERSION}-chrome-mv3.zip"
+          cp dist/hn-reader-*-chrome.zip "release/hn-reader-v${VERSION}-chrome-mv3.zip"
           (cd release && sha256sum "hn-reader-v${VERSION}-chrome-mv3.zip" > SHA256SUMS.txt)
 
       - name: Create GitHub Release

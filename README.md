@@ -54,7 +54,7 @@ pnpm install
 pnpm build
 ```
 
-Load `.output/chrome-mv3` unpacked in `chrome://extensions` or `dia://extensions`.
+Load `dist/chrome-mv3` unpacked in `chrome://extensions` or `dia://extensions`.
 
 ## Project Layout
 
@@ -116,7 +116,7 @@ Build a Chrome Web Store-ready archive locally:
 pnpm zip
 ```
 
-Upload `.output/hn-reader-<version>-chrome.zip` in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) (use `docs/icon.png` as the store icon and `docs/assets/screenshot-*.png` for store screenshots).
+Upload `dist/hn-reader-<version>-chrome.zip` in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) (use `docs/icon.png` as the store icon and `docs/assets/screenshot-*.png` for store screenshots).
 
 ## Privacy
 

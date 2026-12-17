@@ -4,6 +4,7 @@ import path from 'node:path';
 
 export default defineConfig({
   srcDir: 'src',
+  outDir: 'dist',
   entrypointsDir: path.resolve(import.meta.dirname, 'entrypoints'),
   publicDir: path.resolve(import.meta.dirname, 'public'),
   manifest: {

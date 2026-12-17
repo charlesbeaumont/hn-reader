@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium, expect, test, type BrowserContext } from '@playwright/test';
 
-const EXTENSION_PATH = path.resolve(import.meta.dirname, '../../.output/chrome-mv3');
+const EXTENSION_PATH = path.resolve(import.meta.dirname, '../../dist/chrome-mv3');
 const FIXTURES_DIR = path.resolve(import.meta.dirname, '../../fixtures');
 
 function readFixture(name: string): string {
