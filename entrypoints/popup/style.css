@@ -2,8 +2,9 @@
 
 body {
   margin: 0;
-  width: 270px;
-  font-family: Verdana, Geneva, sans-serif;
+  min-width: 270px;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", Verdana, sans-serif;
   background-color: #f6f6ef;
   color: #111111;
+  -webkit-text-size-adjust: 100%;
 }

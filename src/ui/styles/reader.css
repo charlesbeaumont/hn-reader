@@ -16,7 +16,11 @@
   background-color: var(--hn-bg-canvas);
   color: var(--hn-text);
   padding-top: var(--hn-shell-pt);
-  padding-bottom: var(--hn-shell-pb);
+  padding-bottom: calc(var(--hn-shell-pb) + env(safe-area-inset-bottom, 0px));
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 @media (max-width: 750px) {
@@ -304,4 +308,24 @@
 .hnr-collapse-rail:hover .hnr-collapse-rail-line {
   width: 3px;
   opacity: 1;
+}
+
+/* Comfortable touch targets on iOS Safari & mobile viewports */
+@media (pointer: coarse), (max-width: 640px) {
+  .hnr-comment-toggle {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+
+  .hnr-collapse-rail {
+    left: 4px;
+    width: 20px;
+  }
+
+  .hnr-comment-pill {
+    min-height: 30px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
 }

@@ -56,6 +56,20 @@ pnpm build
 
 Load `dist/chrome-mv3` unpacked in `chrome://extensions` or `dia://extensions`.
 
+### Safari (iOS & macOS)
+
+Requires macOS + Xcode:
+
+```bash
+pnpm build:safari
+open "safari/HN Reader/HN Reader.xcodeproj"
+```
+
+1. In Xcode, select the **HN Reader (iOS)** (or **HN Reader (macOS)**) scheme.
+2. Under **Signing & Capabilities** for both the App and Extension targets, pick your Apple ID team.
+3. Plug in your iPhone (or choose a simulator) and press **⌘R**.
+4. On iPhone: open **Settings → Apps → Safari → Extensions → HN Reader**, toggle it on, allow `news.ycombinator.com`, and open Hacker News in Safari.
+
 ## Project Layout
 
 ```text

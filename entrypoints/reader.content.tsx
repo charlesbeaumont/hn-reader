@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { createLiveActionClient } from '@/lib/actions';
+import { getExtApi } from '@/lib/ext';
 import {
   applyUnreadUpdate,
   applyVisitedUpdate,
@@ -79,7 +80,8 @@ function ReaderRoot({
   const [actionClient] = useState(() => createLiveActionClient());
 
   useEffect(() => {
-    if (typeof chrome === 'undefined' || !chrome.storage?.onChanged) return;
+    const ext = getExtApi();
+    if (!ext?.storage?.onChanged) return;
     const listener = (
       changes: Record<string, chrome.storage.StorageChange>,
       areaName: string
@@ -100,8 +102,8 @@ function ReaderRoot({
         setVisitedMap(updatedVisited);
       }
     };
-    chrome.storage.onChanged.addListener(listener);
-    return () => chrome.storage.onChanged.removeListener(listener);
+    ext.storage.onChanged.addListener(listener);
+    return () => ext.storage.onChanged.removeListener(listener);
   }, []);
 
   const handleChangeTheme = useCallback((next: ThemeMode) => {
@@ -149,8 +151,9 @@ export default defineContentScript({
   runAt: 'document_end',
   cssInjectionMode: 'ui',
   async main(ctx) {
-    if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
-      chrome.runtime.onMessage.addListener((msg: unknown) => {
+    const ext = getExtApi();
+    if (ext?.runtime?.onMessage) {
+      ext.runtime.onMessage.addListener((msg: unknown) => {
         if (
           msg &&
           typeof msg === 'object' &&

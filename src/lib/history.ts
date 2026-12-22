@@ -1,3 +1,4 @@
+import { getExtApi } from './ext';
 import type { VisitedEntry, VisitedMap } from './types';
 
 export const VISITED_STORAGE_KEY = 'hnr_visited';
@@ -5,10 +6,7 @@ export const VISITED_LS_KEY = 'hnr:visited';
 export const MAX_VISITED_ENTRIES = 2000;
 
 function getChromeStorage(): typeof chrome.storage.local | null {
-  if (typeof chrome !== 'undefined' && chrome?.storage?.local) {
-    return chrome.storage.local;
-  }
-  return null;
+  return getExtApi()?.storage?.local ?? null;
 }
 
 function readLocalVisited(): VisitedMap {

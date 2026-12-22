@@ -108,7 +108,9 @@ func renderMaster(inset: CGFloat, strokeOutline: Bool) -> CGImage {
         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
     )!
 
-    let tile = CGPath(roundedRect: body, cornerWidth: radius, cornerHeight: radius, transform: nil)
+    let tile = inset == 0
+        ? CGPath(rect: body, transform: nil)
+        : CGPath(roundedRect: body, cornerWidth: radius, cornerHeight: radius, transform: nil)
 
     // Soft drop shadow (matching capture-launcher)
     if inset >= 80 {
@@ -261,4 +263,30 @@ try savePng(showcase, to: "docs/icon.png")
 let toolbarMaster = renderMaster(inset: 36, strokeOutline: true)
 for sz in [16, 32, 48, 128] {
     try savePng(resize(toolbarMaster, to: sz), to: "public/icon/\(sz).png")
+}
+
+// 3. iOS & macOS Safari app icons (if safari/ Xcode project exists)
+let safariAppIconDir = "safari/HN Reader/Shared (App)/Assets.xcassets/AppIcon.appiconset"
+if FileManager.default.fileExists(atPath: safariAppIconDir) {
+    // iOS applies its own squircle mask — full-bleed 1024x1024 avoids double-inset or dark corners
+    let iosFullBleed = renderMaster(inset: 0, strokeOutline: false)
+    try savePng(iosFullBleed, to: "\(safariAppIconDir)/universal-icon-1024@1x.png")
+
+    let macSizes: [(String, Int)] = [
+        ("mac-icon-16@1x.png", 16),
+        ("mac-icon-16@2x.png", 32),
+        ("mac-icon-32@1x.png", 32),
+        ("mac-icon-32@2x.png", 64),
+        ("mac-icon-128@1x.png", 128),
+        ("mac-icon-128@2x.png", 256),
+        ("mac-icon-256@1x.png", 256),
+        ("mac-icon-256@2x.png", 512),
+        ("mac-icon-512@1x.png", 512),
+        ("mac-icon-512@2x.png", 1024),
+    ]
+    for (name, px) in macSizes {
+        try savePng(resize(showcase, to: px), to: "\(safariAppIconDir)/\(name)")
+    }
+    try savePng(resize(showcase, to: 256), to: "safari/HN Reader/Shared (App)/Resources/Icon.png")
+    try savePng(resize(showcase, to: 128), to: "safari/HN Reader/Shared (App)/Assets.xcassets/LargeIcon.imageset/128.png")
 }

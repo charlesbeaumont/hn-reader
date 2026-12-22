@@ -179,7 +179,7 @@ export function Header({
               role="listbox"
               aria-label="Color themes"
               data-testid="theme-menu"
-              class="absolute right-0 z-50 mt-1.5 max-h-[70vh] w-[230px] overflow-y-auto border p-1.5 shadow-lg"
+              class="absolute right-0 z-50 mt-1.5 max-h-[70vh] w-[230px] max-w-[calc(100vw-24px)] overflow-y-auto border p-1.5 shadow-lg"
               style={{
                 backgroundColor: 'var(--hn-bg-sheet)',
                 borderColor: 'var(--hn-border)',

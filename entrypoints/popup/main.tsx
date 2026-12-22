@@ -1,6 +1,7 @@
 import './style.css';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { getExtApi } from '@/lib/ext';
 import { clearVisited, loadVisited } from '@/lib/history';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from '@/lib/storage';
 import { DARK_THEMES, LIGHT_THEMES, type ThemePreset } from '@/lib/themes';
@@ -12,17 +13,18 @@ const LAYOUTS: Array<{ value: LayoutPreset; label: string }> = [
 ];
 
 async function notifyHnTabs(settings: ReaderSettings, reload: boolean): Promise<void> {
-  if (typeof chrome === 'undefined' || !chrome.tabs?.query) return;
+  const ext = getExtApi();
+  if (!ext?.tabs?.query) return;
   try {
-    const tabs = await chrome.tabs.query({ url: '*://news.ycombinator.com/*' });
+    const tabs = await ext.tabs.query({ url: '*://news.ycombinator.com/*' });
     for (const tab of tabs) {
       if (!tab.id) continue;
       if (reload) {
-        chrome.tabs
-          .sendMessage(tab.id, { type: 'HNR_SYNC_AND_RELOAD', settings })
-          .catch(() => {
-            if (tab.id) void chrome.tabs.reload(tab.id);
-          });
+        Promise.resolve(
+          ext.tabs.sendMessage(tab.id, { type: 'HNR_SYNC_AND_RELOAD', settings })
+        ).catch(() => {
+          if (tab.id) void ext.tabs.reload(tab.id);
+        });
       }
     }
   } catch {
@@ -100,7 +102,7 @@ function Popup() {
   }
 
   return (
-    <div class="w-[270px] p-3">
+    <div class="w-full min-w-[270px] max-w-[360px] p-3">
       <div class="mb-3 flex items-center gap-2 border-b border-[#e5e5dc] pb-2">
         <img src="/icon/48.png" alt="HN Reader" class="h-5 w-5 rounded-xs" />
         <span class="text-[13px] font-bold">HN Reader</span>

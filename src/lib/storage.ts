@@ -1,3 +1,4 @@
+import { getExtApi } from './ext';
 import { getThemeBgColor, isThemeMode, resolveThemePreset } from './themes';
 import type { LayoutPreset, ReaderSettings, ThemeMode } from './types';
 
@@ -50,10 +51,7 @@ export function writeSyncSettings(settings: Partial<ReaderSettings>): void {
 }
 
 function getChromeStorage(): typeof chrome.storage.local | null {
-  if (typeof chrome !== 'undefined' && chrome?.storage?.local) {
-    return chrome.storage.local;
-  }
-  return null;
+  return getExtApi()?.storage?.local ?? null;
 }
 
 export async function loadSettings(): Promise<ReaderSettings> {
