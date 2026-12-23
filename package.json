@@ -1,6 +1,6 @@
 {
   "name": "hn-reader",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Clean, fast, keyboard-friendly Manifest V3 reader extension for Hacker News.",
   "license": "MIT",
   "author": "Charles Beaumont",

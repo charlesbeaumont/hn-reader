@@ -27,14 +27,16 @@ jobs:
       - name: Typecheck & Unit tests
         run: pnpm typecheck && pnpm test
 
-      - name: Build & Package Chrome MV3 zip
+      - name: Build & Package Chrome MV3 + Safari MV3 zips
         run: |
           pnpm build
           pnpm zip
+          pnpm exec wxt zip -b safari --mv3
           mkdir -p release
           VERSION="${GITHUB_REF_NAME#v}"
           cp dist/hn-reader-*-chrome.zip "release/hn-reader-v${VERSION}-chrome-mv3.zip"
-          (cd release && sha256sum "hn-reader-v${VERSION}-chrome-mv3.zip" > SHA256SUMS.txt)
+          cp dist/hn-reader-*-safari.zip "release/hn-reader-v${VERSION}-safari-mv3.zip"
+          (cd release && sha256sum *.zip > SHA256SUMS.txt)
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -42,4 +44,5 @@ jobs:
           generate_release_notes: true
           files: |
             release/hn-reader-v*-chrome-mv3.zip
+            release/hn-reader-v*-safari-mv3.zip
             release/SHA256SUMS.txt
