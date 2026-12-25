@@ -12,7 +12,7 @@ export default defineConfig({
     short_name: 'HN Reader',
     description:
       `Clean, fast${browser === 'safari' ? '' : ', keyboard-friendly'} reader for Hacker News with 19 themes, separate article/comment visited tracking, and color-coded collapsible threads.`,
-    version: '0.2.0',
+    version: '0.3.0',
     homepage_url: 'https://github.com/charlesbeaumont/hn-reader',
     icons: {
       16: 'icon/16.png',

@@ -230,7 +230,7 @@
           "$(inherited)",
           "@executable_path/Frameworks",
         ],
-        "MARKETING_VERSION": "0.2.0",
+        "MARKETING_VERSION": "0.3.0",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",
@@ -286,7 +286,7 @@
           "@executable_path/../Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "12.0",
-        "MARKETING_VERSION": "0.2.0",
+        "MARKETING_VERSION": "0.3.0",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",
@@ -327,7 +327,7 @@
           "@executable_path/Frameworks",
           "@executable_path/../../Frameworks",
         ],
-        "MARKETING_VERSION": "0.2.0",
+        "MARKETING_VERSION": "0.3.0",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",
@@ -370,7 +370,7 @@
           "@executable_path/../../../../Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "12.0",
-        "MARKETING_VERSION": "0.2.0",
+        "MARKETING_VERSION": "0.3.0",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",

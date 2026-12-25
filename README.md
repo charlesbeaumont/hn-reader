@@ -125,8 +125,8 @@ tests/
 Bump `version` in `package.json` and `wxt.config.ts`, run `pnpm build:safari`, commit, then tag and push. [`release.yml`](./.github/workflows/release.yml) automatically runs tests, packages Chrome MV3 & Safari MV3 zips + `SHA256SUMS.txt`, and publishes a GitHub Release:
 
 ```bash
-git tag -a v0.2.0 -m "v0.2.0"
-git push origin v0.2.0
+git tag -a v0.3.0 -m "v0.3.0"
+git push origin v0.3.0
 ```
 
 ### Publish to the Chrome Web Store
