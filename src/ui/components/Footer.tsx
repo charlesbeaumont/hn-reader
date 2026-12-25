@@ -51,7 +51,7 @@ export function Footer({ links, bannerHtml, searchInputRef }: FooterProps) {
             size={18}
             autoComplete="off"
             spellcheck={false}
-            class="border px-2 py-0.5 text-[12px] outline-none focus:ring-1"
+            class="hnr-search-input border px-2 py-0.5 text-[12px] outline-none focus:ring-1"
             style={{
               backgroundColor: 'var(--hn-bg-input)',
               borderColor: 'var(--hn-input-border)',

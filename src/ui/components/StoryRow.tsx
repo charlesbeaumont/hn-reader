@@ -59,7 +59,7 @@ export function StoryRow({
 
   return (
     <article
-      class="hnr-story-row flex items-start gap-2"
+      class="hnr-story-row flex items-baseline gap-2"
       data-story-id={story.id}
       data-focused={focused ? 'true' : undefined}
       data-focus-target={focused ? focusTarget : undefined}
@@ -68,7 +68,7 @@ export function StoryRow({
     >
       {story.rank !== null && (
         <span
-          class="w-7 shrink-0 pt-[2px] text-right tabular-nums select-none"
+          class="w-7 shrink-0 text-right tabular-nums select-none"
           style={{
             color: 'var(--hn-text-muted)',
             fontSize: 'var(--hn-size-rank)',
@@ -79,7 +79,7 @@ export function StoryRow({
       )}
 
       <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-baseline gap-x-1.5">
+        <div>
           <a
             href={story.url}
             onClick={(e) => handleLinkClick(e, story.url, 'article')}
@@ -89,7 +89,7 @@ export function StoryRow({
             class={`hnr-story-link ${articleSelected ? 'hnr-kbd-selected' : ''}`}
           >
             {story.title}
-          </a>
+          </a>{' '}
 
           {story.domain && (
             <span class="hnr-meta">
@@ -107,7 +107,7 @@ export function StoryRow({
               )}
               )
             </span>
-          )}
+          )}{' '}
 
           {isArticleVisited && (
             <span

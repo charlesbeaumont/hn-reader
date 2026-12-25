@@ -25,11 +25,11 @@ export function ItemView({
     <main class="px-3 pt-3 pb-4" data-testid="item-view">
       {page.story && (
         <section>
-          <div class="flex items-start gap-2">
+          <div class="hnr-item-head flex items-start gap-2">
             <button
               type="button"
               onClick={onBack}
-              title="Back to list (Backspace)"
+              title="Back to list"
               aria-label="Back to list"
               data-testid="item-back-btn"
               class="hnr-back-btn mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border text-[16px] leading-none transition-colors"
@@ -45,7 +45,7 @@ export function ItemView({
 
             <div class="min-w-0 flex-1">
               {page.isCommentItem ? (
-                <div class="hnr-meta py-1.5">
+                <div class="hnr-meta mt-1 flex min-h-8 items-center">
                   <div class="flex flex-wrap items-center gap-x-1">
                     {page.story.author && (
                       <a

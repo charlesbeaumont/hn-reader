@@ -36,8 +36,8 @@
   --hn-row-gap: 3px;
   --hn-row-divider: transparent;
   --hn-radius: 2px;
-  --hn-indent-step: 26px;
-  --hn-indent-step-mobile: 16px;
+  --hn-indent-step: 30px;
+  --hn-indent-step-mobile: 26px;
 
   /* ─── Visited Behavior (Article & Comments tracked separately) ─── */
   --hn-visited-title-opacity: 0.72;
@@ -241,8 +241,8 @@
   --hn-row-gap: 0px;
   --hn-row-divider: var(--hn-border-subtle);
   --hn-radius: 6px;
-  --hn-indent-step: 26px;
-  --hn-indent-step-mobile: 16px;
+  --hn-indent-step: 30px;
+  --hn-indent-step-mobile: 26px;
   --hn-visited-title-opacity: 0.68;
 
   /* Calm header chrome instead of full-bleed orange bar */

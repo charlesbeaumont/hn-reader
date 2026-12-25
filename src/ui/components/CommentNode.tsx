@@ -64,7 +64,7 @@ export function CommentNode({
         }
       >
         {/* Header row with prominent left-side collapse toggle */}
-        <div class="flex items-center gap-2">
+        <div class="hnr-comment-head flex items-center">
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
@@ -158,7 +158,7 @@ export function CommentNode({
             />
 
             {comment.children.length > 0 && (
-              <div class="mt-1">
+              <div class="hnr-comment-children mt-1">
                 {comment.children.map((child) => (
                   <CommentNode
                     key={child.id}

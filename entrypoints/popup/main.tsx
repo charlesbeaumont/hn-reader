@@ -102,7 +102,7 @@ function Popup() {
   }
 
   return (
-    <div class="w-full min-w-[270px] max-w-[360px] p-3">
+    <div class="w-full min-w-[270px] max-w-[360px] p-3 pointer-coarse:max-w-none">
       <div class="mb-3 flex items-center gap-2 border-b border-[#e5e5dc] pb-2">
         <img src="/icon/48.png" alt="HN Reader" class="h-5 w-5 rounded-xs" />
         <span class="text-[13px] font-bold">HN Reader</span>

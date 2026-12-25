@@ -13,6 +13,7 @@ import { CommentStream } from './components/CommentStream';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { ItemView } from './components/ItemView';
+import { NextThreadButton } from './components/NextThreadButton';
 import { StoryList } from './components/StoryList';
 import type { FocusTarget } from './components/StoryRow';
 import { UserView } from './components/UserView';
@@ -306,11 +307,13 @@ export function App({
         />
       </div>
 
-      {/* Subtle keyboard navigation legend while a row/thread is focused */}
+      {page.kind === 'item' && page.comments.length > 1 && <NextThreadButton rootRef={rootRef} />}
+
+      {/* Keyboard legend while a row/thread is focused (never shown on touch devices) */}
       {focusedIndex >= 0 && (
         <div
           data-testid="kbd-hint"
-          class="fixed right-3 bottom-3 z-40 hidden border px-2.5 py-1 text-[11px] shadow-sm sm:block"
+          class="hnr-kbd-hint fixed right-3 bottom-3 z-40 border px-2.5 py-1 text-[11px] shadow-sm"
           style={{
             backgroundColor: 'var(--hn-bg-sheet)',
             borderColor: 'var(--hn-border)',

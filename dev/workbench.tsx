@@ -91,7 +91,7 @@ const TOKEN_SLIDERS: TokenSliderDef[] = [
   { key: '--hn-sheet-max-w', label: 'Sheet max-width', min: 720, max: 1400, step: 20, unit: 'px', defaultClassic: 1200, defaultModern: 940 },
   { key: '--hn-row-py', label: 'Row padding Y', min: 2, max: 18, step: 1, unit: 'px', defaultClassic: 4, defaultModern: 10 },
   { key: '--hn-row-gap', label: 'Row gap', min: 0, max: 12, step: 1, unit: 'px', defaultClassic: 3, defaultModern: 0 },
-  { key: '--hn-indent-step', label: 'Comment indent', min: 14, max: 44, step: 2, unit: 'px', defaultClassic: 26, defaultModern: 26 },
+  { key: '--hn-indent-step', label: 'Comment indent', min: 14, max: 44, step: 2, unit: 'px', defaultClassic: 30, defaultModern: 30 },
   { key: '--hn-radius', label: 'Border radius', min: 0, max: 12, step: 1, unit: 'px', defaultClassic: 2, defaultModern: 6 },
   { key: '--hn-visited-title-opacity', label: 'Visited title opacity', min: 0.35, max: 1, step: 0.05, unit: '', defaultClassic: 0.72, defaultModern: 0.68 },
 ];

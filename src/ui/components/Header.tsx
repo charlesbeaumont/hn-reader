@@ -79,7 +79,7 @@ export function Header({
 
   return (
     <header class="hnr-header flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 leading-[1.2]">
-      <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+      <div class="hnr-header-main flex flex-wrap items-center gap-x-1.5 gap-y-1">
         <a
           href={nav.homeHref}
           onClick={(e) => handleNavClick(e, nav.homeHref)}
@@ -100,7 +100,7 @@ export function Header({
         <a
           href={nav.homeHref}
           onClick={(e) => handleNavClick(e, nav.homeHref)}
-          class="mr-1.5 font-bold no-underline hover:underline"
+          class="hnr-header-title mr-1.5 font-bold no-underline hover:underline"
           style={{
             color: 'var(--hn-header-fg)',
             fontSize: isModern ? '15px' : '13.333px',
@@ -109,7 +109,7 @@ export function Header({
         >
           {nav.title}
         </a>
-        <nav aria-label="Primary" class="flex flex-wrap items-center" style={{ gap: isModern ? '2px' : '0px' }}>
+        <nav aria-label="Primary" class="hnr-header-nav flex flex-wrap items-center" style={{ gap: isModern ? '2px' : '0px' }}>
           {nav.links.map((link, idx) => (
             <span key={link.href + link.label} class="inline-flex items-center">
               {!isModern && idx > 0 && <span class="mx-1 select-none">|</span>}
@@ -133,7 +133,7 @@ export function Header({
         </nav>
       </div>
 
-      <div class="flex items-center gap-1.5 pr-0.5 text-[12px]">
+      <div class="hnr-header-controls flex items-center gap-1.5 pr-0.5 text-[12px]">
         <button
           type="button"
           onClick={() => onChangeLayout(nextLayout)}

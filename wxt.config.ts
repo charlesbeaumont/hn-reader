@@ -7,11 +7,11 @@ export default defineConfig({
   outDir: 'dist',
   entrypointsDir: path.resolve(import.meta.dirname, 'entrypoints'),
   publicDir: path.resolve(import.meta.dirname, 'public'),
-  manifest: {
+  manifest: ({ browser }) => ({
     name: 'HN Reader',
     short_name: 'HN Reader',
     description:
-      'Clean, fast, keyboard-friendly reader for Hacker News with 19 themes, separate article/comment visited tracking, and color-coded collapsible threads.',
+      `Clean, fast${browser === 'safari' ? '' : ', keyboard-friendly'} reader for Hacker News with 19 themes, separate article/comment visited tracking, and color-coded collapsible threads.`,
     version: '0.2.0',
     homepage_url: 'https://github.com/charlesbeaumont/hn-reader',
     icons: {
@@ -31,7 +31,7 @@ export default defineConfig({
     },
     permissions: ['storage'],
     host_permissions: ['*://news.ycombinator.com/*'],
-  },
+  }),
   vite: () => ({
     plugins: [tailwindcss()],
   }),
